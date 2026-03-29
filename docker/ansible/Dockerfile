@@ -5,7 +5,7 @@ FROM python:3.13-slim
 WORKDIR /hakam
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
-
+ARG ANSIBLE_VERSION
 
 # Dependancies installation
 RUN apt-get update && apt-get install -y \

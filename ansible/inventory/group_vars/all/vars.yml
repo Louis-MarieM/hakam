@@ -1,0 +1,6 @@
+# - Ansible user
+ansible_user : "user"
+
+# - Network
+ansible_host : "172.20.10.9"
+ansible_port : 22

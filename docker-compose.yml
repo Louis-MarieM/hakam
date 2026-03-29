@@ -7,7 +7,7 @@ services :
           ANSIBLE_VERSION: ${ANSIBLE_VERSION:-9.1.0}
       image: ansible:${VERSION:-latest}
       volumes:
-        - ./ansible:/ansible
+        - ./ansible:/hakam/ansible
       environment:
         # Versions
         - ANSIBLE_VERSION=${ANSIBLE_VERSION:-9.1.0}
@@ -17,4 +17,5 @@ services :
         - SSH_KNOWN_HOSTS=${SSH_KNOWN_HOSTS:-}
         
         # Ansible configuration
+        - ANSIBLE_CONFIG=ansible/ansible.cfg
         - ANSIBLE_HOST_KEY_CHECKING=${ANSIBLE_HOST_KEY_CHECKING:-False}

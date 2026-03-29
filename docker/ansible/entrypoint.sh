@@ -115,8 +115,8 @@ validate_environment() {
     fi
     
     # Check working directory
-    if [ ! -d "/ansible" ]; then
-        log_warn "Working directory /ansible not found"
+    if [ ! -d "/hakam/ansible" ]; then
+        log_warn "Working directory /hakam/ansible not found"
     fi
     
     log_success "Environment validation passed"

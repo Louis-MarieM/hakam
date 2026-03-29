@@ -1,0 +1,17 @@
+---
+
+- name: Basic connection test
+  hosts: all  
+  tasks:
+    - name: Ping the target
+      ping:
+
+    - name: Get the date on target device
+      command: date
+      register: date_result
+      
+    - name: Print the date
+      debug:
+        msg: "Date on target: {{ date_result.stdout }}"
+
+
