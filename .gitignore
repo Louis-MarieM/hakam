@@ -206,3 +206,7 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Hakam configuration
+.vault_password.dev
+.vault_password.prod

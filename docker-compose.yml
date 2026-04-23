@@ -1,4 +1,4 @@
-services :
+services:
   ansible:
       build:
         context: .
@@ -8,7 +8,13 @@ services :
       image: ansible:${VERSION:-latest}
       volumes:
         - ./ansible:/hakam/ansible
+      secrets:
+        - vault_password_dev
+        - vault_password_prod
       environment:
+        # Hakam configuration
+        - ENVIRONMENT=${ENVIRONMENT:-dev}
+
         # Versions
         - ANSIBLE_VERSION=${ANSIBLE_VERSION:-9.1.0}
         
@@ -19,3 +25,9 @@ services :
         # Ansible configuration
         - ANSIBLE_CONFIG=ansible/ansible.cfg
         - ANSIBLE_HOST_KEY_CHECKING=${ANSIBLE_HOST_KEY_CHECKING:-False}
+
+secrets:
+  vault_password_dev:
+    file: ./config/.vault_password.dev
+  vault_password_prod:
+    file: ./config/.vault_password.prod

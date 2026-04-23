@@ -128,7 +128,7 @@ validate_environment() {
 
 main() {
     log_info "Starting Ansible container entrypoint..."
-    log_info "Environment: ${ENVIRONMENT:-development}"
+    log_info "Environment: ${ENVIRONMENT:-dev}"
     
     # Validate environment
     validate_environment
