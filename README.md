@@ -61,7 +61,7 @@ cd hakam
 cp config/.env.example config/.env
 ```
 
-Edit `config/.env` and set your values (see [Configuration reference](#configuration-reference)).
+Edit `config/.env` and set your values (see [Hakam Configuration](#hakam-configuration)).
 
 **3. Create vault password files**
 
