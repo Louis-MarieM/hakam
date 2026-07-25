@@ -8,7 +8,8 @@ set -euo pipefail
 # CONFIGURATION
 # ==============================================================================
 
-readonly SSH_KEY_PATH="/root/.ssh/id_rsa"
+readonly INITIAL_SSH_PRIVATE_KEY_PATH="/root/.ssh/id_initial"
+readonly ANSIBLE_SSH_PRIVATE_KEY_PATH="/root/.ssh/id_ansible"
 readonly SSH_DIR="/root/.ssh"
 readonly LOG_PREFIX="[ENTRYPOINT]"
 
@@ -68,38 +69,50 @@ setup_known_hosts() {
 # ==============================================================================
 
 setup_ssh_key() {
-    local ssh_key=""
-    local source="unknown"
+    local initial_ssh_private_key=""
 
     # Priority 1: Environment Variable (CI/CD or Local Dev)
-    if [ -z "${ssh_key}" ] && [ -n "${SSH_PRIVATE_KEY:-}" ]; then
-        ssh_key="${SSH_PRIVATE_KEY}"
-        source="Environment Variable"
-    fi
-    
-    # Validate and install SSH key
-    if [ -n "${ssh_key}" ]; then
-        log_info "Installing SSH key from: ${source}"
-        
-        # Create SSH directory with correct permissions
-        mkdir -p "${SSH_DIR}"
-        chmod 700 "${SSH_DIR}"
-        
-        # Write SSH key
-        echo "${ssh_key}" > "${SSH_KEY_PATH}"
-        chmod 600 "${SSH_KEY_PATH}"
-        
-        # Validate SSH key format
-        if ! ssh-keygen -l -f "${SSH_KEY_PATH}" >/dev/null 2>&1; then
-            fatal_error "Invalid SSH key format from ${source}"
-        fi
-        
-        log_success "SSH key installed successfully from ${source}"
-        return 0
+    if [ -z "${initial_ssh_private_key}" ] && [ -n "${INITIAL_SSH_PRIVATE_KEY:-}" ]; then
+        _setup_ssh_key_from_env_vars "${INITIAL_SSH_PRIVATE_KEY:-}" "${INITIAL_SSH_PRIVATE_KEY_PATH}"
+        _setup_ssh_key_from_env_vars "${ANSIBLE_SSH_PRIVATE_KEY:-}" "${ANSIBLE_SSH_PRIVATE_KEY_PATH}"
     else
+    # Temporary warning while there is only one source
         log_warn "No SSH key provided - SSH authentication will not be available"
         return 1
     fi
+
+    # Priority 2: HashiCorp Vault - Coming soon...
+
+}
+
+_setup_ssh_key_from_env_vars() {
+    local ssh_private_key="$1"
+    local key_dst="$2"
+    local source="Environment Variable"
+
+    if [ -z "${ssh_private_key}" ]; then
+        log_warn "No SSH key provided - SSH authentication will not be available"
+        return 1
+    fi
+
+    log_info "Installing SSH key from: ${source}"
+    
+    # Create SSH directory with correct permissions
+    mkdir -p "${SSH_DIR}"
+    chmod 700 "${SSH_DIR}"
+    
+    # Write SSH key
+    echo "${ssh_private_key}" > "${key_dst}"
+    chmod 600 "${key_dst}"
+    
+    # Validate SSH key format
+    if ! ssh-keygen -l -f "${key_dst}" >/dev/null 2>&1; then
+        fatal_error "Invalid SSH key format from ${source}"
+    fi
+    
+    log_success "SSH key ${key_dst} installed successfully from ${source}"
+    return 0
+    
 }
 
 # ==============================================================================

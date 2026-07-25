@@ -19,7 +19,9 @@ services:
         - ANSIBLE_VERSION=${ANSIBLE_VERSION:-9.1.0}
         
         # SSH configuration
-        - SSH_PRIVATE_KEY=${SSH_PRIVATE_KEY:-}
+        - INITIAL_SSH_PRIVATE_KEY=${INITIAL_SSH_PRIVATE_KEY:-}
+        - ANSIBLE_SSH_PRIVATE_KEY=${ANSIBLE_SSH_PRIVATE_KEY:-}
+        - ANSIBLE_SSH_PUBLIC_KEY=${ANSIBLE_SSH_PUBLIC_KEY:-}
         - SSH_KNOWN_HOSTS=${SSH_KNOWN_HOSTS:-}
         
         # Ansible configuration

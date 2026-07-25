@@ -42,13 +42,26 @@ fatal_error() {
 # ==============================================================================
 
 load_ssh_key() {
-    if [ -z "${SSH_KEY_PATH:-}" ]; then
-        log_warn "SSH_KEY_PATH not set - SSH authentication will not be available"
+    _load_key "${INITIAL_SSH_PRIVATE_KEY_PATH:-}" "INITIAL_SSH_PRIVATE_KEY"
+
+    _load_key "${ANSIBLE_SSH_PRIVATE_KEY_PATH:-}" "ANSIBLE_SSH_PRIVATE_KEY"
+
+    _load_key "${ANSIBLE_SSH_PUBLIC_KEY_PATH:-}" "ANSIBLE_SSH_PUBLIC_KEY"
+    
+    return 0
+}
+
+_load_key() {
+    local ssh_key_path="$1"
+    local env_var_key="$2"
+
+    if [ -z "$ssh_key_path" ]; then
+        log_warn "SSH key path not set in $ENV_FILE - SSH authentication will not be available"
         return 1
     fi
     
     # Expand tilde (~) to home directory
-    local ssh_key_path_expanded="$(eval echo "$SSH_KEY_PATH")"
+    local ssh_key_path_expanded="$(eval echo "$ssh_key_path")"
     
     if [ ! -f "$ssh_key_path_expanded" ]; then
         fatal_error "SSH key not found: $ssh_key_path_expanded"
@@ -59,10 +72,8 @@ load_ssh_key() {
     fi
     
     # Load the SSH key content into environment variable
-    export SSH_PRIVATE_KEY="$(cat "$ssh_key_path_expanded")"
-    log_info "SSH key loaded from: $SSH_KEY_PATH"
-    
-    return 0
+    export $env_var_key="$(cat "$ssh_key_path_expanded")"
+    log_info "SSH key loaded from: $ssh_key_path"
 }
 
 # ==============================================================================

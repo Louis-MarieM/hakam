@@ -1,3 +1,5 @@
 ansible_user: "{{ vault_ansible_user }}"
 ansible_host: "{{ vault_ansible_host }}"
 ansible_port: "{{ vault_ansible_port }}"
+
+ansible_ssh_public_key: "{{ lookup('env', 'ANSIBLE_SSH_PUBLIC_KEY') }}"

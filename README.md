@@ -13,14 +13,14 @@ Hakam is a homelab automation project. It install and configures a VPN, a NAS an
 ```
 run.sh
   │  Loads config/.env
-  │  Loads SSH key → SSH_PRIVATE_KEY env var
+  │  Loads SSH key → INITIAL_SSH_PRIVATE_KEY env var
   │
   └─► docker-compose run ansible <command>
         │
         └─► Dockerfile   
             │
             └─► entrypoint.sh (container startup)
-                  │  Sets up SSH key from SSH_PRIVATE_KEY
+                  │  Sets up SSH key from INITIAL_SSH_PRIVATE_KEY
                   │  Sets up known_hosts
                   │  Validates environment
                   │
@@ -62,6 +62,8 @@ cp config/.env.example config/.env
 ```
 
 Edit `config/.env` and set your values (see [Hakam Configuration](#hakam-configuration)).
+
+**TODO : add a point on vars configuration.**
 
 **3. Create vault password files**
 
@@ -192,7 +194,7 @@ Builds from `python:3.13-slim`. Installs system dependencies (`openssh-client`, 
 #### `entrypoint.sh`:
 
 Runs every time the container starts, before the actual command. Its responsibilities:
-- Writes the SSH private key from the `SSH_PRIVATE_KEY` environment variable to `/root/.ssh/id_rsa` with correct permissions (`600`)
+- Writes the SSH private key from the `INITIAL_SSH_PRIVATE_KEY` environment variable to `/root/.ssh/id_rsa` with correct permissions (`600`)
 - Configures `known_hosts` from `SSH_KNOWN_HOSTS`, or disables strict host key checking if none is provided
 - Validates that `ansible-playbook` is available in the container
 
@@ -222,7 +224,7 @@ Docker mounts these files at `/run/secrets/` inside the container. This avoids p
 | `ANSIBLE_VERSION` | Ansible pip package version | `9.1.0` |
 | `ENVIRONMENT` | Runtime environment label | `production` |
 | `ANSIBLE_HOST_KEY_CHECKING` | Enable SSH host key verification | `False` |
-| `SSH_KEY_PATH` | Path to your local Ansible SSH private key file | `~/.ssh/id_rsa_ansible` |
+| `INITIAL_SSH_PRIVATE_KEY_PATH` | Path to your local Ansible SSH private key file | `~/.ssh/id_rsa_ansible` |
 
 
 ### Security
@@ -230,7 +232,7 @@ Docker mounts these files at `/run/secrets/` inside the container. This avoids p
 
 #### SSH key:
 
-The private key is passed into the container through the `SSH_PRIVATE_KEY` environment variable, which is loaded from your local key file by `run.sh`. The key is never written to the Docker image.
+The private key is passed into the container through the `INITIAL_SSH_PRIVATE_KEY` environment variable, which is loaded from your local key file by `run.sh`. The key is never written to the Docker image.
 
 #### Ansible Vault:
 
@@ -249,7 +251,7 @@ Vault password files (`config/.vault_password.*`) are never committed. They are 
 
 #### How do I configure Hakam for production environment?
 (Work in progress....)
-- In `config/.env`, set `ENVIRONMENT=production` and your `SSH_KEY_PATH`.
+- In `config/.env`, set `ENVIRONMENT=production` and your `INITIAL_SSH_PRIVATE_KEY_PATH`.
 - In `ansible.cfg`, set `inventory=inventories/prod/hosts.yml`.
 - Create `config/.vault_password.prod`, complete your vault files and encrypt them.
 
