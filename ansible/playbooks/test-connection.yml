@@ -8,14 +8,13 @@
 
   tasks:
     - name: Ping the target
-      ping:
+      ansible.builtin.ping:
 
     - name: Get the date on target device
-      command: date
+      ansible.builtin.command: date
       register: date_result
-      
+      changed_when: false
+
     - name: Print the date
-      debug:
+      ansible.builtin.debug:
         msg: "Date on target: {{ date_result.stdout }}"
-
-
