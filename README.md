@@ -161,23 +161,30 @@ Ansible was chosen specifically for its agentless architecture (SSH only), its h
 [defaults]
 inventory = inventories/dev/hosts.yml
 vault_identity_list = dev@/run/secrets/vault_password_dev,prod@/run/secrets/vault_password_prod
+private_key_file=/root/.ssh/id_ansible
 ```
 
 `inventory` declares the default inventory file to use.
 
 `vault_identity_list` declares the mapping between vault IDs and their password files. Ansible reads the ID embedded in each encrypted file (`$ANSIBLE_VAULT;1.2;AES256;dev`) and automatically uses the matching password. No `--vault-id` flag is needed at runtime.
 
+`private_key_file` declares the default ssh private key to use to connect to nodes.
+
 #### Variables:
 
-**`ansible/inventories/dev/group_vars/all/vars.yml`** and **`ansible/inventories/prod/group_vars/all/vars.yml`** — plain variable definitions that reference vault variables:
+**`ansible/inventories/dev/group_vars/all/vars.yml`** and **`ansible/inventories/prod/group_vars/all/vars.yml`** — plain variable definitions referring in particular to vault variables:
 
 ```yaml
 ansible_user: "{{ vault_ansible_user }}"
 ansible_host: "{{ vault_ansible_host }}"
 ansible_port: "{{ vault_ansible_port }}"
+
+initial_user: "{{ vault_initial_user }}"
+initial_ssh_private_key_file: "/root/.ssh/id_initial"
+ssh_public_key: "{{ lookup('env', 'ANSIBLE_SSH_PUBLIC_KEY') }}"
 ```
 
-**`ansible/inventories/dev/group_vars/all/vault.yml`** and **`ansible/inventories/prod/group_vars/all/vault.yml`** — encrypted with `ansible-vault`. Contains the actual values for `vault_ansible_user`, `vault_ansible_host`, and `vault_ansible_port`.
+**`ansible/inventories/dev/group_vars/all/vault.yml`** and **`ansible/inventories/prod/group_vars/all/vault.yml`** — encrypted with `ansible-vault`. Contains the actual values for `vault_ansible_user`, `vault_ansible_host`, `vault_ansible_port`, and `vault_initial_user`.
 
 
 ### Docker
@@ -224,7 +231,9 @@ Docker mounts these files at `/run/secrets/` inside the container. This avoids p
 | `ANSIBLE_VERSION` | Ansible pip package version | `9.1.0` |
 | `ENVIRONMENT` | Runtime environment label | `production` |
 | `ANSIBLE_HOST_KEY_CHECKING` | Enable SSH host key verification | `False` |
-| `INITIAL_SSH_PRIVATE_KEY_PATH` | Path to your local Ansible SSH private key file | `~/.ssh/id_rsa_ansible` |
+| `INITIAL_SSH_PRIVATE_KEY_PATH` | Path to your local initial SSH private key file | `~/.ssh/id_rsa` |
+| `ANSIBLE_SSH_PRIVATE_KEY_PATH` | Path to your local Ansible SSH private key file | `~/.ssh/id_ed25519_ansible` |
+| `ANSIBLE_SSH_PUBLIC_KEY_PATH` | Path to your local Ansible SSH public key file | `~/.ssh/id_ed25519_ansible.pub` |
 
 
 ### Security
@@ -257,11 +266,12 @@ Vault password files (`config/.vault_password.*`) are never committed. They are 
 
 ## Backlog
 
-- Bootstrap playbook : create Ansible user, configures Debian server
-- VPN setup playbook
-- NAS setup playbook
-- Homelab role
-- CI/CD pipeline integration
+- Bootstrap playbook : create Ansible user, configures Debian server.
+- Refactoring SSH keys providing.
+- VPN setup playbook.
+- NAS setup playbook.
+- Homelab role.
+- CI/CD pipeline integration.
 
 
 
