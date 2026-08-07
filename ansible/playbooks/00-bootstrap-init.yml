@@ -1,0 +1,80 @@
+---
+
+- name: Bootstrap hosts without Python installed
+  hosts: all
+  gather_facts: false
+
+  vars: &initial_credentials
+    ansible_user: "{{ initial_user }}"
+    ansible_ssh_private_key_file: "{{ initial_ssh_private_key_file }}"
+
+  tasks:
+    - name: Check if Python 3 is already present
+      ansible.builtin.raw: command -v python3
+      register: python_check
+      changed_when: false
+      failed_when: false
+
+    - name: Install Python 3
+      ansible.builtin.raw: apt-get update && apt-get install -y python3
+      when: python_check.rc != 0
+      changed_when: python_check.rc != 0
+
+- name: Bootstrap Ansible user on hosts
+  hosts: all
+  become: true
+
+  vars:
+    <<: *initial_credentials
+    new_user_name: "{{ vault_ansible_user }}"
+
+  tasks:
+    - name: Create ansible user
+      ansible.builtin.user:
+        name: "{{ new_user_name }}"
+        shell: /bin/bash
+        create_home: true
+        state: present
+
+    - name: Create .ssh directory
+      ansible.builtin.file:
+        path: "/home/{{ new_user_name }}/.ssh"
+        state: directory
+        owner: "{{ new_user_name }}"
+        group: "{{ new_user_name }}"
+        mode: '0700'
+
+    - name: Add SSH public key
+      ansible.posix.authorized_key:
+        user: "{{ new_user_name }}"
+        key: "{{ ssh_public_key }}"
+        state: present
+
+    - name: Grant sudo privileges without password
+      ansible.builtin.copy:
+        content: "{{ new_user_name }} ALL=(ALL) NOPASSWD:ALL\n"
+        dest: "/etc/sudoers.d/{{ new_user_name }}"
+        mode: '0440'
+        validate: 'visudo -cf %s'
+
+    - name: Disable password authentication for Ansible user
+      ansible.builtin.user:
+        name: "{{ new_user_name }}"
+        password: '!'
+
+- name: Basic connection test with Ansible user
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Ping targets
+      ansible.builtin.ping:
+
+    - name: Verify current user
+      ansible.builtin.command: whoami
+      register: whoami_result
+      changed_when: whoami_result.stdout != "root"
+
+    - name: Print current user
+      ansible.builtin.debug:
+        msg: "User {{ ansible_user }} becomed {{ whoami_result.stdout }}"
