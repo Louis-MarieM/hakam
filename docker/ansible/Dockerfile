@@ -20,7 +20,7 @@ RUN pip install --no-cache-dir \
     jinja2 \
     netaddr
 
-# Make entrypoint.sh runnable.
+# Make entrypoint.sh runnable
 COPY docker/ansible/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 

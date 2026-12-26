@@ -7,5 +7,6 @@ ansible_port: "{{ vault_ansible_port }}"
 
 # Hakam variables
 initial_user: "{{ vault_initial_user }}"
+initial_port: "{{ vault_initial_port }}"
 initial_ssh_private_key_file: "/root/.ssh/id_initial"
 ssh_public_key: "{{ lookup('env', 'ANSIBLE_SSH_PUBLIC_KEY') }}"

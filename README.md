@@ -180,11 +180,12 @@ ansible_host: "{{ vault_ansible_host }}"
 ansible_port: "{{ vault_ansible_port }}"
 
 initial_user: "{{ vault_initial_user }}"
+initial_port: "{{ vault_initial_port }}"
 initial_ssh_private_key_file: "/root/.ssh/id_initial"
 ssh_public_key: "{{ lookup('env', 'ANSIBLE_SSH_PUBLIC_KEY') }}"
 ```
 
-**`ansible/inventories/dev/group_vars/all/vault.yml`** and **`ansible/inventories/prod/group_vars/all/vault.yml`** — encrypted with `ansible-vault`. Contains the actual values for `vault_ansible_user`, `vault_ansible_host`, `vault_ansible_port`, and `vault_initial_user`.
+**`ansible/inventories/dev/group_vars/all/vault.yml`** and **`ansible/inventories/prod/group_vars/all/vault.yml`** — encrypted with `ansible-vault`. Contains the actual values for `vault_ansible_user`, `vault_ansible_host`, `vault_ansible_port`, `vault_initial_user` and `vault_initial_port`.
 
 
 ### Docker
